@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174b32">
+<title>FreshCheck</title>
+
+<style>
+:root {
+  --green: #174b32;
+  --background: #f1f5f2;
+  --text: #24352b;
+  --muted: #65756b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  background: var(--background);
+  color: var(--text);
+}
+
+header {
+  background: var(--green);
+  color: white;
+  padding: 25px 18px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 34px;
+  margin: 0 0 6px;
+  letter-spacing: -1px;
+}
+
+header p {
+  font-size: 14px;
+  margin: 0;
+  opacity: .9;
+}
+
+.version {
+  display: inline-block;
+  margin-top: 10px;
+  background: #ffffff20;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+main {
+  max-width: 720px;
+  margin: auto;
+  padding: 15px;
+}
+
+.search {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #ccd8cf;
+  border-radius: 12px;
+  font-size: 17px;
+  background: white;
+  margin-bottom: 12px;
+}
+
+button, select, textarea, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.filter {
+  background: white;
+  color: var(--green);
+  border: 1px solid #cbd8ce;
+  border-radius: 20px;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+
+.filter.active {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+
+select {
+  width: 100%;
+  background: white;
+  border: 1px solid #ccd8cf;
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.count {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 14px 0 8px;
+}
+
+.produce {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: white;
+  border: 1px solid #e0e8e2;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 8px;
+  text-align: left;
+  color: var(--text);
+}
+
+.produce:active {
+  background: #e3eee5;
+}
+
+.icon {
+  font-size: 28px;
+  width: 40px;
+  text-align: center;
+}
+
+.produce-name {
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.produce-category {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.arrow {
+  margin-left: auto;
+  color: #839389;
+  font-size: 23px;
+}
+
+.back {
+  border: 0;
+  background: var(--green);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.detail-heading {
+  background: white;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.detail-heading h2 {
+  margin: 8px 35px 6px 0;
+  font-size: 27px;
+}
+
+.detail-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.star {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  border: 0;
+  background: #f1f5f2;
+  border-radius: 50%;
+  width: 43px;
+  height: 43px;
+  font-size: 26px;
+  color: #b58b20;
+}
+
+.card {
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 10px;
+  border-left: 5px solid;
+}
+
+.card h3 {
+  margin: 0 0 7px;
+  font-size: 16px;
+}
+
+.card p {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+.blue {
+  background: #e9f2fc;
+  border-color: #4383c8;
+}
+
+.green {
+  background: #e4f3e7;
+  border-color: #34934d;
+}
+
+.amber {
+  background: #fff2d9;
+  border-color: #d79a23;
+}
+
+.red {
+  background: #fce8e8;
+  border-color: #cc4444;
+}
+
+.purple {
+  background: #f0eafa;
+  border-color: #9270bd;
+}
+
+.grey {
+  background: #e8eeeb;
+  border-color: #73877b;
+}
+
+.notes {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.notes h3 {
+  margin-top: 0;
+}
+
+textarea {
+  width: 100%;
+  min-height: 100px;
+  border: 1px solid #cbd8ce;
+  border-radius: 8px;
+  padding: 12px;
+  resize: vertical;
+  font-size: 16px;
+}
+
+.save {
+  background: var(--green);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 20px;
+  margin-top: 8px;
+}
+
+.notice {
+  background: #fff8e8;
+  border: 1px solid #e9d9ae;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 15px 0;
+}
+
+.empty {
+  text-align: center;
+  padding: 35px 10px;
+  color: var(--muted);
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 25px 15px;
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌿 FreshCheck</h1>
+  <p>Your personal produce quality assistant</p>
+  <span class="version">VERSION 0.1 · FIELD TRIAL</span>
+</header>
+
+<main>
+
+<section id="home">
+
+<input id="search" class="search" type="search"
+placeholder="Search produce or variety..."
+autocomplete="off">
+
+<div class="filters" id="filters">
+  <button class="filter active" data-mode="all">All</button>
+  <button class="filter" data-mode="fruit">Fruit</button>
+  <button class="filter" data-mode="veg">Vegetables</button>
+  <button class="filter" data-mode="fav">★ Favourites</button>
+  <button class="filter" data-mode="recent">Recent</button>
+</div>
+
+<select id="category">
+  <option value="">All categories</option>
+</select>
+
+<div class="count" id="count"></div>
+<div id="list"></div>
+
+</section>
+
+<section id="detail" hidden>
+
+<button class="back" id="back">← Produce list</button>
+<div id="detailContent"></div>
+
+<div class="notes">
+  <h3>📝 My personal notes</h3>
+  <textarea id="note" placeholder="Record anything you learn about this produce..."></textarea>
+  <button class="save" id="saveNote">Save notes</button>
+  <span id="saved" style="font-size:13px;color:green"></span>
+</div>
+
+</section>
+
+<div class="notice">
+  <strong>Quality guidance only.</strong>
+  Ready to eat does not necessarily mean suitable for sale,
+  and underripe produce may be acceptable.
+  Follow your workplace quality, temperature, date coding
+  and food safety procedures. Do not rely on appearance
+  alone to determine food safety.
+</div>
+
+</main>
+
+<footer>
+  FreshCheck v0.1 · Personal produce reference guide
+</footer>
+
+<script>
+
+/*
+DATA FORMAT:
+Name | Category | Assessment type | Underripe/immature |
+Just right | Overripe/deteriorating | Removal indicators |
+Natural characteristics | Physical check
+*/
+
+const rawData = `
+Calypso Mango|Mangoes|R|Very firm with little aroma; green areas may remain.|Slight give with yellow ground colour and often pink-red blush.|Excessively soft, wrinkled or sunken.|Mould, wet black lesions, splits or leakage.|Red blush alone does not indicate ripeness.|Cradle gently in palm; avoid fingertip squeezing.
+Kensington Pride Mango|Mangoes|R|Firm, often greenish, with little fragrance.|Yellow-orange ground colour, sweet aroma and slight give.|Very soft, shrivelled or fermented smelling.|Wet decay, mould, leaking juice or sunken lesions.|Minor superficial skin marks may be harmless.|Check aroma near stem and gently assess firmness.
+R2E2 Mango|Mangoes|R|Hard flesh with little fragrance.|Slight give; yellow-orange ground colour, often with red blush.|Excessively soft or developing collapsed areas.|Mould, wet decay, splits or leaking juice.|Naturally large; blush is not a reliable ripeness test.|Feel gently across the whole fruit.
+White Peach|Stone Fruit|R|Hard with green ground colour and little aroma.|Creamy ground colour, fragrant with slight give.|Very soft, wrinkled or easily bruised.|Mould, wet brown rot, splits or leakage.|White flesh can be naturally sweet while firm.|Check gently near shoulders without squeezing.
+Yellow Peach|Stone Fruit|R|Hard with green ground colour.|Yellow ground colour, fragrant and slightly yielding.|Mushy, wrinkled or developing sunken areas.|Mould, wet rot, leakage or deep damage.|Red blush varies with variety and sunlight.|Check ground colour and gentle firmness.
+White Nectarine|Stone Fruit|R|Hard, greenish ground colour and little aroma.|Creamy ground colour with slight give and fragrance.|Very soft, shrivelled or bruised.|Mould, wet rot, splits or leaking juice.|Smooth skin and red blush are normal.|Check shoulders gently.
+Yellow Nectarine|Stone Fruit|R|Hard with green ground colour.|Yellow ground colour, fragrant with slight give.|Mushy, wrinkled or developing soft spots.|Mould, wet rot or leakage.|Red blush alone does not establish ripeness.|Check firmness and ground colour.
+Apricot|Stone Fruit|R|Hard, pale or greenish ground colour.|Golden-orange, fragrant with slight give.|Very soft, wrinkled or bruised.|Mould, wet brown rot or leakage.|Some varieties have a natural red blush.|Handle carefully; inspect stem and shoulders.
+Flat White Peach|Stone Fruit|R|Hard with greenish ground colour.|Creamy ground colour, fragrant and slightly yielding.|Very soft, shrivelled or collapsed.|Mould, wet rot or open splits.|Flattened shape and central indentation are natural.|Inspect central cavity for splits and mould.
+Black Plum|Stone Fruit|R|Very firm with little aroma.|Developed dark skin colour and slight give.|Very soft, wrinkled or leaking.|Mould, wet rot or deep splits.|Natural whitish wax bloom is common.|Check gently around stem and shoulders.
+Cherry|Stone Fruit|F|Underdeveloped colour for the variety; may be sour.|Plump, firm, glossy with fresh stems where present.|Soft, shrivelled or dull with dried stems.|Mould, leaking juice, wet splits or soft rot.|Dark colour varies naturally by variety.|Inspect beneath fruit and bottom of container.
+Whole Watermelon|Melons|M|Immaturity is difficult to establish externally.|Firm intact rind, heavy for size; no soft spots.|Soft rind, shrivelling or internal breakdown suspected.|Mould, cracks with leakage or soft decay.|Creamy field spot can be normal; tapping is unreliable.|Inspect rind, ends and underside.
+Cut Watermelon|Melons|F|Pale flesh may indicate immaturity or variety differences.|Firm, juicy flesh with normal colour and intact wrapping.|Watery, mushy or translucent flesh.|Slime, mould, sour odour, damaged packaging or failed date or temperature checks.|White rind and seeds are normal.|Check packaging, date, temperature and visible flesh.
+Pink Lady Apple|Apples|F|Immaturity is difficult to judge visually.|Firm and crisp with pink-red blush over green-yellow skin.|Softening, wrinkling or loss of crispness.|Mould, soft rot, punctures or significant bruising.|Blush coverage varies naturally.|Check firmness and inspect stem and base.
+Granny Smith Apple|Apples|F|Immature fruit may be very hard and starchy; difficult to judge externally.|Firm, crisp green apple with no soft spots.|Loss of firmness, wrinkling or yellowing.|Mould, soft rot, punctures or significant bruising.|Small pale speckles and occasional blush are natural.|Check firmness and inspect around stem and base.
+Red Delicious Apple|Apples|F|Immaturity cannot reliably be judged by red colour.|Firm, smooth, developed red skin.|Softening, shrivelling or mealy flesh.|Mould, soft decay or significant bruising.|Elongated shape and lobed base are natural.|Check base and shoulders for soft areas.
+Royal Gala Apple|Apples|F|Immaturity is difficult to identify externally.|Firm, crisp with red-orange stripes or blush.|Soft, wrinkled or losing crispness.|Mould, soft rot or deep damage.|Striping and yellow ground colour are normal.|Inspect stem cavity and gently assess firmness.
+Packham Pear|Pears|R|Hard and green, especially around neck.|Slight give at neck; green may become yellow.|Soft body, shrivelling or wet patches.|Mould, soft rot or leaking juice.|Uneven, bumpy shape is natural.|Gently check neck near stem.
+Corella Pear|Pears|R|Very firm with little aroma.|Slight give at neck; green-yellow skin with red blush.|Excessively soft or shrivelled.|Mould, wet rot or deep bruising.|Red blush and small size are natural.|Check neck gently.
+Beurre Bosc Pear|Pears|R|Very firm around neck.|Slight give at neck while body remains relatively firm.|Very soft, shrivelled or developing wet patches.|Mould, leaking juice or soft decay.|Brown russeted skin is natural.|Gently check neck rather than squeezing body.
+Valencia Orange|Citrus|F|Immaturity and sweetness cannot reliably be judged by skin colour.|Firm, heavy for size and juicy-looking.|Lightweight, shrivelled or soft.|Mould, wet decay or leaking juice.|Green patches can occur on mature Valencia oranges.|Check weight and inspect stem and base.
+Lime|Citrus|F|Small or underdeveloped fruit may contain little juice.|Firm, heavy for size with smooth green or yellow-green skin.|Shrivelled, lightweight or dry.|Mould, wet rot or soft collapsed areas.|Yellowing alone does not mean decay.|Check weight and firmness.
+Lemon|Citrus|F|Green skin may indicate immaturity but is not conclusive.|Firm, heavy for size with sound skin.|Shrivelled, lightweight or soft.|Mould, wet rot or leakage.|Green patches and minor superficial marks may be normal.|Inspect ends and assess weight.
+Green Kiwifruit|Tropical Fruit|R|Hard with little give.|Slight give under gentle pressure.|Very soft, wrinkled or leaking.|Mould, wet decay or split skin.|Brown fuzzy skin is natural.|Cradle gently; avoid squeezing.
+Lychee|Tropical Fruit|F|Poorly developed colour and size may indicate immaturity.|Plump, firm fruit with sound shell.|Dry brown shell, shrivelling or softening.|Mould, wet decay, leakage or fermented smell.|Some shell browning can occur without internal spoilage.|Check shell integrity and inspect damaged fruit.
+Green Capsicum|Capsicums|F|Small or thin-walled fruit may be immature.|Firm, glossy green with fresh stem.|Wrinkled, rubbery or soft.|Mould, slime, wet rot or collapsed areas.|Green capsicum is normally harvested before full colour development.|Inspect stem cavity and base.
+Red Capsicum|Capsicums|F|Green patches may indicate incomplete colour development.|Firm, glossy red with fresh stem.|Wrinkled, soft or rubbery.|Mould, slime or wet decay.|Minor green patches do not automatically indicate poor quality.|Check lobes, stem and base.
+Yellow Capsicum|Capsicums|F|Green patches may indicate incomplete colour development.|Firm, glossy yellow with sound skin.|Wrinkled, rubbery or soft.|Mould, wet rot or collapsed areas.|Colour intensity varies naturally.|Inspect stem cavity and lobes.
+Truss Tomato|Tomatoes|R|Firm with green or partly developed colour.|Developed red colour, firm with slight give.|Very soft, wrinkled or leaking.|Mould, wet decay or leaking splits.|Green shoulders may occur in some varieties.|Inspect underneath and around stem.
+Gourmet Tomato|Tomatoes|R|Hard, green or pale orange.|Developed colour and firm with slight give.|Mushy, shrivelled or collapsed.|Mould, wet rot or leaking cracks.|Minor healed surface scars may be harmless.|Inspect stem scar and base.
+Cherry Tomato|Tomatoes|R|Firm with incomplete variety-specific colour.|Plump, firm with developed colour.|Wrinkled, soft or leaking.|Mould, wet decay or open leaking splits.|Colour varies between cultivars.|Inspect bottom of punnet.
+Beetroot|Root Vegetables|F|Small roots are not necessarily defective.|Firm, heavy with sound skin.|Rubbery, shrivelled or soft.|Mould, slime or wet decay.|Earthy skin and rough root scars are natural.|Check root firmness and crown.
+Lebanese Cucumber|Cucumbers|F|Small fruit may still be suitable for sale.|Firm, fresh green with sound skin.|Yellowing, wrinkling or soft ends.|Slime, mould or wet decay.|Slight curvature is natural.|Gently check both ends.
+Continental Cucumber|Cucumbers|F|Small or thin fruit may be immature.|Firm, green and fresh with sound skin.|Yellowing, rubbery texture or shrivelling.|Slime, mould or collapsed soft areas.|Long shape and slight curvature are natural.|Check ends and wrapping where present.
+Sweet Potato|Root Vegetables|F|Small roots may still be acceptable.|Firm, dry with sound skin.|Shrivelling, softening or sprouting.|Wet rot, mould or deep decay.|Irregular shape and healed scars are common.|Check ends and damaged areas.
+White Grapes|Grapes|F|Immature grapes may be small, hard and sour.|Plump, firm green-yellow berries.|Shrivelled, soft or detaching excessively.|Mould, leaking berries or wet decay.|Natural wax bloom and yellow tint may be normal.|Inspect centre and underside of bunch.
+Red Grapes|Grapes|F|Underdeveloped colour may indicate immaturity.|Plump, firm berries with developed colour.|Soft, wrinkled or excessive berry drop.|Mould, leakage or wet decay.|Natural wax bloom is common.|Inspect inner bunch and stem.
+Black Grapes|Grapes|F|Incomplete colour may indicate immaturity.|Plump, firm dark berries.|Shrivelled, soft or leaking.|Mould, wet decay or leaking berries.|Pale wax bloom is natural.|Inspect inside bunch and bottom of pack.
+Hass Avocado|Avocados|R|Hard, often green or dark green.|Slight even give; skin often darkens.|Very soft, dented or collapsed.|Mould, wet decay, splits or leaking flesh.|Skin colour alone is not reliable.|Cradle gently in palm.
+Shepard Avocado|Avocados|R|Hard with no give.|Slight even give while skin remains green.|Very soft, collapsed or shrivelled.|Mould, wet decay or leakage.|Remains green when ripe.|Check gently using palm.
+Cavendish Banana|Bananas|R|Green, firm and starchy.|Yellow, firm with slight give.|Very soft with extensive browning.|Mould, wet decay, exposed damaged flesh or leakage.|Brown freckles can indicate normal ripeness.|Inspect crown, tips and splits.
+Lady Finger Banana|Bananas|R|Green and firm.|Yellow, fragrant and slightly yielding.|Very soft or extensively darkened.|Mould, wet rot or exposed decaying flesh.|Naturally smaller than Cavendish.|Inspect crown and skin integrity.
+Strawberry|Berries|F|White or green shoulders may indicate incomplete maturity.|Bright developed red colour, firm with fresh calyx.|Soft, dull, wet or bruised.|Mould, leakage or wet decay.|Colour varies; berries do not become sweeter after picking.|Inspect bottom of punnet without squeezing.
+Blueberry|Berries|F|Green or reddish berries may be immature.|Plump, firm blue berries.|Shrivelled, soft or leaking.|Mould, wet decay or collapsed berries.|White powdery wax bloom is natural.|Inspect bottom of punnet.
+Raspberry|Berries|F|Pale, poorly developed berries may be immature.|Plump, dry, intact berries with developed colour.|Soft, collapsed or leaking.|Mould, wet decay or pooled juice.|Naturally delicate and hollow.|Inspect punnet without pressing fruit.
+Blackberry|Berries|F|Red or poorly developed berries may be immature.|Plump, intact dark berries.|Soft, collapsed or leaking.|Mould, wet rot or pooled juice.|Occasional red drupelets may result from handling or temperature changes.|Inspect bottom of punnet.
+Pineapple|Tropical Fruit|M|Immaturity cannot reliably be judged by skin colour.|Firm, heavy with sound shell and fresh crown.|Soft areas, fermented smell or leakage.|Mould, wet decay or leaking juice.|Green shell can occur on mature fruit.|Inspect base and shell; leaf pulling is unreliable.
+Rockmelon|Melons|R|Firm with little aroma.|Sound rind with variety-appropriate colour and mild aroma.|Soft spots, shrivelling or fermented smell.|Mould, cracks, leakage or wet decay.|Raised netting is natural.|Inspect stem end and underside.
+Honeydew Melon|Melons|R|Hard, often greenish with little aroma.|Firm, creamy or variety-appropriate rind with slight blossom-end give.|Soft, collapsed or shrivelled.|Mould, wet decay or leakage.|Surface colour varies by cultivar.|Check rind and blossom end gently.
+Passionfruit|Tropical Fruit|R|Hard, with incomplete skin colour.|Developed colour; heavy for size, smooth or slightly wrinkled.|Very dry, lightweight or collapsed.|Mould, wet rot or leakage.|Wrinkling can be normal during ripening.|Check weight and shell integrity.
+Papaya|Tropical Fruit|R|Green and hard.|Developing yellow-orange colour with slight give.|Very soft, shrivelled or collapsed.|Mould, wet rot or leaking juice.|Minor superficial marks may be harmless.|Inspect stem and gently feel fruit.
+Gold Kiwifruit|Tropical Fruit|R|Hard with no give.|Slight give under gentle pressure.|Very soft, wrinkled or leaking.|Mould, wet decay or splits.|Smooth bronze skin is natural.|Cradle gently in palm.
+Mandarin|Citrus|F|Immaturity cannot reliably be judged by peel colour.|Heavy for size, sound peel and firm segments.|Dry, shrivelled or excessively soft.|Mould, wet decay or leakage.|Loose peel is normal for some varieties.|Check weight and inspect stem end.
+Navel Orange|Citrus|F|Immaturity cannot reliably be judged by colour.|Firm, heavy for size with sound skin.|Lightweight, shrivelled or soft.|Mould, wet rot or leaking juice.|Navel-shaped base is natural.|Inspect navel and stem end.
+Jazz Apple|Apples|F|Immaturity is difficult to identify visually.|Firm, crisp with developed red blush.|Softening, wrinkling or mealiness.|Mould, soft rot or significant bruising.|Yellow-green ground colour and striping are natural.|Inspect base and stem cavity.
+Kanzi Apple|Apples|F|Immaturity cannot reliably be judged externally.|Firm, crisp with red blush.|Soft, wrinkled or losing firmness.|Mould, soft rot or deep damage.|Blush coverage varies naturally.|Check firmness and stem cavity.
+Fuji Apple|Apples|F|Immaturity is difficult to identify visually.|Firm, crisp with red-pink striping or blush.|Softening or wrinkling.|Mould, soft rot or significant bruising.|Colour varies considerably by cultivar.|Inspect base and stem cavity.
+Williams Pear|Pears|R|Hard and often green.|Slight give at neck, often yellowing as it ripens.|Very soft, bruised or shrivelled.|Mould, wet decay or leakage.|Green fruit may be suitable for sale before ripening.|Gently check neck.
+Broccoli|Brassicas|F|Small heads may still be acceptable.|Firm stalk with tight green florets.|Yellowing, loose florets or limp stalk.|Slime, mould or wet decay.|Purple tinge may be natural.|Inspect between florets and stalk.
+Cauliflower|Brassicas|F|Small heads may still be acceptable.|Firm, compact curd with fresh leaves.|Loose curd, wilting or increasing discolouration.|Mould, slime or wet decay.|Minor superficial colour variation may be harmless.|Inspect curd and underside.
+Carrot|Root Vegetables|F|Small roots are not necessarily defective.|Firm, crisp with sound skin.|Rubbery, limp or shrivelled.|Slime, mould or soft rot.|Irregular shape and minor surface marks may be natural.|Check firmness and crown.
+Zucchini|Cucumbers|F|Small fruit may be desirable.|Firm, glossy with sound skin.|Wrinkled, dull or soft.|Mould, slime or wet decay.|Minor superficial scarring can occur.|Check blossom end and stem.
+Celery|Leafy Vegetables|F|Small stalks may still be acceptable.|Crisp, firm stalks and fresh leaves.|Limp, yellowing or rubbery.|Slime, mould or wet decay.|Pale inner stalks are natural.|Inspect base and inner stalks.
+Iceberg Lettuce|Leafy Vegetables|F|Small or loosely formed heads may be immature.|Firm, crisp head with fresh leaves.|Wilting, browning or loss of firmness.|Slime, mould or wet rot.|Pale inner leaves are natural.|Inspect base and outer leaves.
+Cos Lettuce|Leafy Vegetables|F|Small heads may still be acceptable.|Crisp upright leaves and firm base.|Wilting, yellowing or browning.|Slime, mould or wet decay.|Pale inner leaves are natural.|Inspect base and between leaves.
+Baby Spinach|Leafy Vegetables|F|Small leaves are normal.|Fresh, green, dry and intact leaves.|Wilting, yellowing or dark wet patches.|Slime, mould or wet decay.|Leaf shape and size vary naturally.|Inspect bottom of pack and date.
+Mushroom|Mushrooms|F|Closed caps may be desirable.|Firm, dry-looking mushrooms with sound caps.|Wrinkled, darkening or soft.|Slime, mould or wet decay.|Open caps and darker gills can be normal depending on type.|Inspect underside and bottom of pack.
+Brown Onion|Alliums|F|Poorly cured neck or damp skin may indicate incomplete curing.|Firm, dry bulb with papery skin.|Sprouting, shrivelling or softening.|Wet rot, mould or leaking bulb.|Loose papery outer skin is natural.|Check neck and root plate.
+Red Onion|Alliums|F|Damp neck or poorly cured skin may indicate incomplete curing.|Firm, dry bulb with sound outer layers.|Sprouting, softening or shrivelling.|Wet decay, mould or leakage.|Loose dry outer skin is normal.|Check neck and base.
+Spring Onion|Alliums|F|Thin stems may still be acceptable.|Firm white bases and fresh green tops.|Wilted, yellow or rubbery tops.|Slime, mould or wet rot.|White-to-green colour transition is natural.|Inspect roots and inner leaves.
+Garlic|Alliums|F|Poorly cured bulbs may have damp skins.|Firm, dry bulb with tight cloves.|Shrivelling, sprouting or softening.|Mould, wet rot or soft cloves.|Papery skins and purple streaks may be natural.|Check base and firmness.
+Ginger|Root Vegetables|F|Young ginger may have thin skin and mild flavour.|Firm, heavy root with sound skin.|Shrivelled, lightweight or soft.|Mould, wet rot or collapsed areas.|Knobbly shape is natural.|Inspect joints and broken ends.
+Asparagus|Other Vegetables|F|Thin spears may still be desirable.|Firm spears with tight tips.|Limp, shrivelled or opening tips.|Slime, mould or wet decay.|Purple tinges may be natural.|Inspect tips and cut ends.
+Green Beans|Other Vegetables|F|Small pods may still be acceptable.|Firm, fresh green and crisp-looking pods.|Limp, shrivelled or yellowing.|Slime, mould or wet rot.|Slight curvature is natural.|Inspect tips and bottom of pack.
+White Potato|Root Vegetables|F|Small tubers may still be acceptable.|Firm, dry with sound skin.|Shrivelling, softening or sprouting.|Significant greening, sprouting, mould or rot; follow store policy.|Minor healed scars and soil may be natural.|Inspect all sides for greening and damage.
+Red Potato|Root Vegetables|F|Small tubers may still be acceptable.|Firm, dry with sound red skin.|Shrivelling, softening or sprouting.|Significant greening, sprouting, mould or rot; follow store policy.|Red skin intensity varies naturally.|Inspect for greening and damaged areas.
+Butternut Pumpkin|Pumpkins|M|Greenish skin or soft rind may indicate immaturity.|Hard tan rind with sound stem.|Softening, shrivelling or sunken areas.|Mould, wet rot, cracks or leakage.|Minor dry surface scars may be harmless.|Check stem, base and rind.
+Kent Pumpkin|Pumpkins|M|Soft rind may indicate immaturity.|Hard mottled green rind with sound stem.|Soft spots, shrivelling or collapsed areas.|Mould, wet rot or leakage.|Mottled green skin is natural.|Inspect underside, stem and rind.
+`.trim();
+
+const fruitCategories = [
+  "Mangoes", "Stone Fruit", "Melons",
+  "Apples", "Pears", "Citrus",
+  "Tropical Fruit", "Grapes",
+  "Avocados", "Bananas", "Berries"
+];
+
+const icons = {
+  "Mangoes": "🥭",
+  "Stone Fruit": "🍑",
+  "Melons": "🍉",
+  "Apples": "🍎",
+  "Pears": "🍐",
+  "Citrus": "🍊",
+  "Tropical Fruit": "🥝",
+  "Grapes": "🍇",
+  "Avocados": "🥑",
+  "Bananas": "🍌",
+  "Berries": "🫐",
+  "Capsicums": "🫑",
+  "Tomatoes": "🍅",
+  "Root Vegetables": "🥕",
+  "Cucumbers": "🥒",
+  "Brassicas": "🥦",
+  "Leafy Vegetables": "🥬",
+  "Mushrooms": "🍄",
+  "Alliums": "🧅",
+  "Pumpkins": "🎃",
+  "Other Vegetables": "🌱"
+};
+
+const aliases = {
+  "Packham Pear": "peckham pears",
+  "Continental Cucumber": "standard cucumber long cucumber",
+  "Green Kiwifruit": "kiwi fruit kiwi",
+  "Gold Kiwifruit": "gold kiwi fruit",
+  "Cherry": "cherries",
+  "Lychee": "lychees lychee's",
+  "Strawberry": "strawberries",
+  "Blueberry": "blueberries",
+  "Raspberry": "raspberries",
+  "Blackberry": "blackberries",
+  "White Potato": "white potatoes",
+  "Red Potato": "red potatoes",
+  "Sweet Potato": "sweet potatoes",
+  "Cherry Tomato": "cherry tomatoes"
+};
+
+const produce = rawData.split("\n").map(line => {
+  const [
+    name, category, type, under, right,
+    over, remove, natural, check
+  ] = line.split("|");
+
+  return {
+    id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    name, category, type, under, right,
+    over, remove, natural, check,
+    group: fruitCategories.includes(category) ? "fruit" : "veg",
+    icon: icons[category] || "🌿",
+    aliases: aliases[name] || ""
+  };
+}).sort((a, b) => a.name.localeCompare(b.name));
+
+function load(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem("freshcheck_" + key))
+      ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function store(key, value) {
+  try {
+    localStorage.setItem(
+      "freshcheck_" + key,
+      JSON.stringify(value)
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let favourites = load("favourites", []);
+let recent = load("recent", []);
+let notes = load("notes", {});
+let mode = "all";
+let current = null;
+
+const $ = id => document.getElementById(id);
+
+const categories = [...new Set(
+  produce.map(p => p.category)
+)].sort();
+
+categories.forEach(category => {
+  const option = document.createElement("option");
+  option.value = category;
+  option.textContent = category;
+  $("category").appendChild(option);
+});
+
+function normalise(text) {
+  return text.toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/[^a-z0-9 ]/g, " ")
+    .trim();
+}
+
+function renderList() {
+  const query = normalise($("search").value);
+  const category = $("category").value;
+
+  let results = produce.filter(p => {
+    const searchable = normalise(
+      p.name + " " + p.category + " " + p.aliases
+    );
+
+    const matches = query.split(/\s+/).every(word =>
+      searchable.includes(word) ||
+      searchable.includes(word.replace(/s$/, ""))
+    );
+
+    if (!matches) return false;
+    if (category && p.category !== category) return false;
+
+    if (mode === "fruit" || mode === "veg") {
+      return p.group === mode;
+    }
+
+    if (mode === "fav") return favourites.includes(p.id);
+    if (mode === "recent") return recent.includes(p.id);
+
+    return true;
+  });
+
+  if (mode === "recent") {
+    results.sort((a, b) =>
+      recent.indexOf(a.id) - recent.indexOf(b.id)
+    );
+  }
+
+  $("count").textContent =
+    results.length + " of " + produce.length + " produce entries";
+
+  $("list").replaceChildren();
+
+  if (!results.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No matching produce found.";
+    $("list").appendChild(empty);
+    return;
+  }
+
+  results.forEach(p => {
+    const button = document.createElement("button");
+    button.className = "produce";
+
+    button.innerHTML = `
+      <span class="icon">${p.icon}</span>
+      <span>
+        <div class="produce-name">
+          ${p.name} ${favourites.includes(p.id) ? "★" : ""}
+        </div>
+        <div class="produce-category">${p.category}</div>
+      </span>
+      <span class="arrow">›</span>
+    `;
+
+    button.addEventListener("click", () => openProduce(p.id));
+    $("list").appendChild(button);
+  });
+}
+
+function card(colour, title, content) {
+  return `
+    <div class="card ${colour}">
+      <h3>${title}</h3>
+      <p>${content}</p>
+    </div>
+  `;
+}
+
+function openProduce(id) {
+  current = produce.find(p => p.id === id);
+  if (!current) return;
+
+  recent = [id, ...recent.filter(item => item !== id)].slice(0, 15);
+  store("recent", recent);
+
+  $("home").hidden = true;
+  $("detail").hidden = false;
+
+  renderDetail();
+
+  $("note").value = notes[id] || "";
+  $("saved").textContent = "";
+
+  window.scrollTo(0, 0);
+}
+
+function renderDetail() {
+  const p = current;
+
+  const isRipening = p.type === "R";
+
+  const assessment = p.type === "R"
+    ? "Ripeness and quality"
+    : p.type === "M"
+      ? "Maturity and freshness"
+      : "Freshness and quality";
+
+  $("detailContent").innerHTML = `
+    <div class="detail-heading">
+      <span style="font-size:42px">${p.icon}</span>
+      <button class="star" id="star"
+        aria-label="Toggle favourite"
+        aria-pressed="${favourites.includes(p.id)}">
+        ${favourites.includes(p.id) ? "★" : "☆"}
+      </button>
+      <h2>${p.name}</h2>
+      <p>${p.category} · ${assessment}</p>
+    </div>
+
+    ${card(
+      "blue",
+      isRipening ? "🔵 Underripe" : "🔵 Immature / underdeveloped",
+      p.under
+    )}
+
+    ${card(
+      "green",
+      isRipening ? "🟢 Just right / ready to eat" : "🟢 Fresh / good condition",
+      p.right
+    )}
+
+    ${card(
+      "amber",
+      isRipening ? "🟠 Overripe / deteriorating" : "🟠 Deteriorating",
+      p.over
+    )}
+
+    ${card("red", "🔴 Potential removal indicators", p.remove)}
+    ${card("purple", "💡 Good to know", p.natural)}
+    ${card("grey", "✋ How to check", p.check)}
+  `;
+
+  $("star").addEventListener("click", () => {
+    if (favourites.includes(p.id)) {
+      favourites = favourites.filter(id => id !== p.id);
+    } else {
+      favourites.push(p.id);
+    }
+
+    store("favourites", favourites);
+    renderDetail();
+  });
+}
+
+$("back").addEventListener("click", () => {
+  $("detail").hidden = true;
+  $("home").hidden = false;
+  renderList();
+  window.scrollTo(0, 0);
+});
+
+$("saveNote").addEventListener("click", () => {
+  if (!current) return;
+
+  notes[current.id] = $("note").value;
+
+  $("saved").textContent = store("notes", notes)
+    ? " ✓ Saved"
+    : " Unable to save on this device";
+});
+
+$("search").addEventListener("input", renderList);
+$("category").addEventListener("change", renderList);
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click", () => {
+    mode = button.dataset.mode;
+
+    document.querySelectorAll(".filter").forEach(b =>
+      b.classList.toggle("active", b === button)
+    );
+
+    $("category").value = "";
+    renderList();
+  });
+});
+
+renderList();
+
+</script>
+
+</body>
+</html>
