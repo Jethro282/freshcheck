@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#174b32">
 <title>FreshCheck</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style>
 :root {
@@ -312,7 +316,7 @@ footer {
 #strictName { text-align:center; font-size:22px; font-weight:bold; }
 #inspectPreview { white-space:pre-wrap; overflow-wrap:anywhere; }
 .inspect-button:disabled { opacity:.5; cursor:not-allowed; }
-</style>
+.gallery-card{background:white;padding:12px;border-radius:12px;margin:10px 0;overflow-wrap:anywhere}.gallery-card img{width:100%;height:200px;object-fit:contain;cursor:zoom-in}.gallery-card small{display:block;color:var(--muted)}.gallery-card p{white-space:pre-wrap}.gallery-card button{margin-right:10px;padding:8px}.save:disabled{opacity:.5}</style>
 </head>
 
 <body>
@@ -320,7 +324,7 @@ footer {
 <header>
   <h1>🌿 FreshCheck</h1>
   <p>Your personal produce quality assistant</p>
-  <span class="version">VERSION 0.2A · INSPECTION TRIAL</span>
+  <span class="version">VERSION 0.3.1 · PHOTO LIBRARY</span>
 </header>
 
 <main>
@@ -344,14 +348,14 @@ autocomplete="off">
 </select>
 
 <div class="count" id="count"></div>
-<div id="list"></div>
+<div id="list"></div><details class="notes"><summary>Backup and restore</summary><p>Export saved photos, notes and favourites. Keep your backup private.</p><button class="save" id="backupExport">Export backup</button><p><label>Restore backup <input type="file" id="backupImport" accept=".json,application/json"></label></p><p id="backupStatus" role="status"></p></details>
 
 </section>
 
 <section id="detail" hidden>
 
 <button class="back" id="back">← Produce list</button>
-<button class="inspect-button" id="inspectOpen">📷 Inspect this produce</button>
+<button class="inspect-button" id="galleryOpen">📚 My photo library</button><button class="inspect-button" id="inspectOpen">📷 Inspect this produce</button>
 <div id="detailContent"></div>
 
 <div class="notes">
@@ -363,7 +367,7 @@ autocomplete="off">
 
 </section>
 
-<section id="inspection" hidden>
+<section id="gallery" hidden><button class="back" id="galleryBack">← Produce details</button><h2>My photo library</h2><h3 id="galleryName"></h3><div class="notes" id="galleryEditor"><p>Classify your own examples. Follow workplace standards and obtain permission before taking workplace photos.</p><label class="save" style="display:inline-block">📷 Take photo<input hidden type="file" id="galleryCamera" accept="image/*" capture="environment"></label> <label class="save" style="display:inline-block">Upload photo<input hidden type="file" id="galleryUpload" accept="image/*"></label><img id="galleryPreview" hidden style="width:100%;max-height:320px;object-fit:contain;margin:12px 0"><p><label>Classification<select id="photoClass"></select></label></p><label>Photo notes<textarea id="photoMemo" placeholder="What makes this a useful example?"></textarea></label><button class="save" id="gallerySave" disabled>Save photo</button> <button class="save" id="galleryCancel">Clear</button><p id="galleryStatus" role="status"></p></div><h3>Saved examples</h3><div id="galleryList"></div><dialog id="photoDialog" style="max-width:95vw"><form method="dialog"><button>Close</button></form><img id="largePhoto" style="max-width:85vw;max-height:75vh;object-fit:contain"></dialog></section><section id="inspection" hidden>
 <button class="back" id="inspectBack">← Back to produce</button>
 <h2>📷 Produce inspection</h2><h3 id="inspectName"></h3>
 <div class="notice"><strong>Stage 2A – Interface trial.</strong> No AI analysis or photo transmission is enabled.</div>
@@ -389,7 +393,7 @@ autocomplete="off">
 </main>
 
 <footer>
-  FreshCheck v0.2A · Personal produce quality assistant
+  FreshCheck v0.3.1 · Personal produce quality assistant
 </footer>
 
 <script>
@@ -787,6 +791,26 @@ document.querySelectorAll(".filter").forEach(button => {
 renderList();
 
 
+(() => {
+ const labels=['🔵 Underripe / immature','🟢 Good quality','🟠 Borderline / acceptable','🔴 Poor quality / removal','🟣 Natural characteristic'];
+ const db=new Promise((resolve,reject)=>{const r=indexedDB.open('freshcheck_photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);}); db.catch(()=>{});
+ async function tx(mode,fn){const d=await db;return new Promise((resolve,reject)=>{const t=d.transaction('photos',mode),r=fn(t.objectStore('photos'));t.oncomplete=()=>resolve(r?.result);t.onabort=t.onerror=()=>reject(t.error||Error('Storage failed'));});}
+ const all=()=>tx('readonly',s=>s.getAll());
+ const status=(s)=>{$('galleryStatus').textContent=s;};
+ let selected=null, editing=null, token=0, busy=false;
+ const options=labels.map((x,i)=>`<option value="${i}">${x}</option>`).join(''); $('photoClass').innerHTML=options;
+ function reset(){token++;selected=null;editing=null;$('galleryPreview').hidden=true;$('galleryPreview').removeAttribute('src');$('photoMemo').value='';$('photoClass').value='1';$('gallerySave').disabled=true;$('gallerySave').textContent='Save photo';$('galleryCamera').value='';$('galleryUpload').value='';}
+ async function refresh(){const id=current?.id;const rows=await all();if(current?.id!==id)return;const root=$('galleryList');root.replaceChildren();for(const p of rows.filter(x=>x.produce===id).sort((a,b)=>b.date.localeCompare(a.date))){const box=document.createElement('div');box.className='gallery-card';const img=document.createElement('img');img.src=p.image;img.alt=labels[p.kind];img.loading='lazy';img.onclick=()=>{$('largePhoto').src=p.image;$('photoDialog').showModal();};const title=document.createElement('strong');title.textContent=labels[p.kind];const date=document.createElement('small');date.textContent=new Date(p.date).toLocaleDateString('en-AU');const memo=document.createElement('p');memo.textContent=p.memo;const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>{reset();editing=p;selected=p.image;$('galleryPreview').src=selected;$('galleryPreview').hidden=false;$('photoClass').value=p.kind;$('photoMemo').value=p.memo;$('gallerySave').disabled=false;$('gallerySave').textContent='Save changes';$('galleryEditor').scrollIntoView();};const del=document.createElement('button');del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this photo permanently?'))return;try{await tx('readwrite',s=>s.delete(p.id));if(editing?.id===p.id)reset();await refresh();}catch(e){status(e.message);}};box.append(img,title,date,memo,edit,del);root.append(box);}if(!root.children.length)root.textContent='No saved photos yet.';}
+ async function choose(file){if(!file)return;const n=++token;try{if(file.size>25*1024*1024)throw Error('Choose a photo under 25 MB.');const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const scale=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);if(n!==token)return;selected=c.toDataURL('image/jpeg',.82);$('galleryPreview').src=selected;$('galleryPreview').hidden=false;$('gallerySave').disabled=false;status('');}finally{URL.revokeObjectURL(url);}}catch(e){if(n===token)status('Could not load photo. Try JPEG or PNG.');}}
+ $('galleryOpen').onclick=()=>{reset();status('');$('galleryName').textContent=current.name;$('detail').hidden=true;$('gallery').hidden=false;refresh().catch(e=>status(e.message));window.scrollTo(0,0);};
+ $('galleryBack').onclick=()=>{if(busy)return;if(selected&&!confirm('Discard unsaved photo changes?'))return;reset();$('gallery').hidden=true;$('detail').hidden=false;};
+ for(const id of ['galleryCamera','galleryUpload'])$(id).onchange=e=>choose(e.target.files[0]);
+ $('galleryCancel').onclick=reset;
+ $('gallerySave').onclick=async()=>{if(!selected||busy)return;busy=true;$('gallerySave').disabled=true;try{const p={id:editing?.id||crypto.randomUUID(),produce:current.id,date:editing?.date||new Date().toISOString(),kind:Number($('photoClass').value),memo:$('photoMemo').value,image:selected};await tx('readwrite',s=>s.put(p));reset();await refresh();status('✓ Photo saved on this device.');}catch(e){status('Save failed: '+e.message);$('gallerySave').disabled=false;}finally{busy=false;}};
+ $('backupExport').onclick=async()=>{try{const data={format:'freshcheck-backup-1',photos:await all(),notes:load('notes',{}),favourites:load('favourites',[])};const u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='freshcheck-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);$('backupStatus').textContent='Backup prepared. Keep the file somewhere safe.';}catch(e){$('backupStatus').textContent=e.message;}};
+ $('backupImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const ids=new Set(produce.map(p=>p.id));if(d.format!=='freshcheck-backup-1'||!Array.isArray(d.photos)||!d.notes||typeof d.notes!=='object'||Array.isArray(d.notes)||!Array.isArray(d.favourites)||!d.photos.every(p=>p&&typeof p.id==='string'&&ids.has(p.produce)&&Number.isInteger(p.kind)&&p.kind>=0&&p.kind<5&&typeof p.memo==='string'&&typeof p.date==='string'&&Number.isFinite(Date.parse(p.date))&&typeof p.image==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.image))||!Object.entries(d.notes).every(([k,v])=>ids.has(k)&&typeof v==='string')||!d.favourites.every(k=>ids.has(k)))throw Error('Invalid or incompatible backup.');if(!confirm('Merge backup? Matching photo IDs and notes will be replaced. Other entries stay.'))return;await tx('readwrite',s=>{for(const p of d.photos)s.put(p);});notes={...notes,...d.notes};favourites=[...new Set([...favourites,...d.favourites])];const ok=store('notes',notes)&&store('favourites',favourites);renderList();$('backupStatus').textContent=ok?'✓ Backup restored.':'Photos restored, but notes or favourites could not be saved.';}catch(err){$('backupStatus').textContent='Restore failed: '+err.message;}finally{e.target.value='';}};
+})();
+
 // Stage 2A inspection interface
 (() => {
  const levels = [null,["🟢 Relaxed","Accept harmless cosmetic imperfections; focus on genuine deterioration."],["🟢 Lenient","Accept minor blemishes; flag noticeable damage."],["🟡 Balanced","Consider freshness, ripeness and customer appeal."],["🟠 Strict","Flag noticeable blemishes, scarring and poor presentation."],["🔴 Brutal","Expect excellent presentation; flag even minor cosmetic defects for review."]];
@@ -812,5 +836,12 @@ renderList();
 
 </script>
 
+<script>
+if ('serviceWorker' in navigator) {
+ window.addEventListener('load', () => {
+  navigator.serviceWorker.register('./service-worker.js').catch(error => console.warn('Offline setup failed:', error));
+ });
+}
+</script>
 </body>
 </html>
