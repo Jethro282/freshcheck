@@ -298,6 +298,20 @@ footer {
 [hidden] {
   display: none !important;
 }
+
+.inspect-button { width:100%; border:0; border-radius:12px; background:var(--green); color:white; padding:16px; font-weight:650; margin-bottom:12px; }
+.inspect-panel { background:white; border:1px solid #e0e8e2; border-radius:14px; padding:16px; margin-bottom:12px; }
+.inspect-panel h3 { margin:0 0 10px; font-size:17px; }
+.inspect-panel p { font-size:14px; line-height:1.5; }
+.inspect-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.inspect-actions button { flex:1; min-width:120px; }
+.inspect-photo { background:#edf3ee; border:2px dashed #a5b9aa; border-radius:12px; padding:12px; text-align:center; margin-bottom:12px; }
+.inspect-photo img { width:100%; max-height:420px; object-fit:contain; }
+#strictness { width:100%; accent-color:var(--green); margin:16px 0; }
+.strict-labels { display:flex; justify-content:space-between; font-size:12px; }
+#strictName { text-align:center; font-size:22px; font-weight:bold; }
+#inspectPreview { white-space:pre-wrap; overflow-wrap:anywhere; }
+.inspect-button:disabled { opacity:.5; cursor:not-allowed; }
 </style>
 </head>
 
@@ -306,7 +320,7 @@ footer {
 <header>
   <h1>🌿 FreshCheck</h1>
   <p>Your personal produce quality assistant</p>
-  <span class="version">VERSION 0.1 · FIELD TRIAL</span>
+  <span class="version">VERSION 0.2A · INSPECTION TRIAL</span>
 </header>
 
 <main>
@@ -337,6 +351,7 @@ autocomplete="off">
 <section id="detail" hidden>
 
 <button class="back" id="back">← Produce list</button>
+<button class="inspect-button" id="inspectOpen">📷 Inspect this produce</button>
 <div id="detailContent"></div>
 
 <div class="notes">
@@ -346,6 +361,20 @@ autocomplete="off">
   <span id="saved" style="font-size:13px;color:green"></span>
 </div>
 
+</section>
+
+<section id="inspection" hidden>
+<button class="back" id="inspectBack">← Back to produce</button>
+<h2>📷 Produce inspection</h2><h3 id="inspectName"></h3>
+<div class="notice"><strong>Stage 2A – Interface trial.</strong> No AI analysis or photo transmission is enabled.</div>
+<div class="inspect-panel"><h3>1. Photograph your produce</h3><div class="inspect-photo"><p id="photoPlaceholder">No photograph selected</p><img id="photoPreview" alt="Selected produce photograph" hidden></div>
+<input id="cameraInput" type="file" accept="image/*" capture="environment" hidden><input id="uploadInput" type="file" accept="image/*" hidden>
+<div class="inspect-actions"><button class="save" id="takePhoto">📷 Take photo</button><button class="save" id="choosePhoto">Choose photo</button></div><button class="save" id="removePhoto" hidden>Remove photograph</button><p id="photoError" role="status"></p></div>
+<div class="inspect-panel"><h3>2. Quality strictness</h3><div id="strictName"></div><input id="strictness" aria-label="Quality strictness" type="range" min="1" max="5" step="1" value="3"><div class="strict-labels"><span>Relaxed</span><span>Balanced</span><span>Brutal</span></div><p id="strictDescription"></p><p>Food safety and official workplace standards remain unchanged.</p></div>
+<div class="inspect-panel"><h3>3. Physical observations</h3><label for="observations">What can you feel or smell? (Optional)</label><textarea id="observations" placeholder="Example: Slightly soft at both ends, no visible decay."></textarea></div>
+<div class="inspect-panel"><h3>4. My produce knowledge</h3><p>Your saved notes will be included in the future AI request.</p><textarea id="inspectNotes" aria-label="Personal produce notes"></textarea><button class="save" id="inspectSaveNotes">Save produce notes</button><p id="inspectSaved" role="status"></p></div>
+<button class="inspect-button" id="previewRequest" disabled>Preview inspection request</button>
+<div class="inspect-panel" id="inspectResult" hidden><h3>Inspection request preview</h3><p>This is not an AI quality assessment.</p><div id="inspectPreview"></div></div>
 </section>
 
 <div class="notice">
@@ -360,7 +389,7 @@ autocomplete="off">
 </main>
 
 <footer>
-  FreshCheck v0.1 · Personal produce reference guide
+  FreshCheck v0.2A · Personal produce quality assistant
 </footer>
 
 <script>
@@ -451,6 +480,9 @@ White Potato|Root Vegetables|F|Small tubers may still be acceptable.|Firm, dry w
 Red Potato|Root Vegetables|F|Small tubers may still be acceptable.|Firm, dry with sound red skin.|Shrivelling, softening or sprouting.|Significant greening, sprouting, mould or rot; follow store policy.|Red skin intensity varies naturally.|Inspect for greening and damaged areas.
 Butternut Pumpkin|Pumpkins|M|Greenish skin or soft rind may indicate immaturity.|Hard tan rind with sound stem.|Softening, shrivelling or sunken areas.|Mould, wet rot, cracks or leakage.|Minor dry surface scars may be harmless.|Check stem, base and rind.
 Kent Pumpkin|Pumpkins|M|Soft rind may indicate immaturity.|Hard mottled green rind with sound stem.|Soft spots, shrivelling or collapsed areas.|Mould, wet rot or leakage.|Mottled green skin is natural.|Inspect underside, stem and rind.
+Paw Paw|Tropical Fruit|R|Green and hard with little aroma.|Yellowing skin with slight even give when ripe.|Excessively soft, shrivelled or collapsed.|Mould, wet decay, splits or leakage.|Australian yellow-fleshed pawpaw is distinct in retail from red papaya; skin marks may be superficial.|Check stem, underside and gentle firmness.
+Piel de Sapo Melon|Melons|M|External colour alone cannot establish maturity.|Firm, heavy for size with intact rind.|Soft spots, shrivelling or fermented smell.|Mould, wet decay, leaking cracks or collapsed areas.|Mottled green rind is natural; yellow patches may develop.|Inspect all sides and ends; internal ripeness cannot be confirmed visually.
+Kumato Tomato|Tomatoes|R|Very firm with predominantly green colour; colour varies.|Firm with slight give and developed brown to dark green colour.|Mushy, wrinkled or leaking.|Mould, wet rot or leaking splits.|Brown and green skin is characteristic, not necessarily deterioration.|Check stem scar, underside and gentle firmness.
 `.trim();
 
 const fruitCategories = [
@@ -485,6 +517,10 @@ const icons = {
 };
 
 const aliases = {
+  "Paw Paw": "pawpaw yellow papaya",
+  "Piel de Sapo Melon": "melon desapo de sapo santa claus melon christmas melon",
+  "Kumato Tomato": "black tomato brown tomato kumatoes",
+
   "Packham Pear": "peckham pears",
   "Continental Cucumber": "standard cucumber long cucumber",
   "Green Kiwifruit": "kiwi fruit kiwi",
@@ -749,6 +785,30 @@ document.querySelectorAll(".filter").forEach(button => {
 });
 
 renderList();
+
+
+// Stage 2A inspection interface
+(() => {
+ const levels = [null,["🟢 Relaxed","Accept harmless cosmetic imperfections; focus on genuine deterioration."],["🟢 Lenient","Accept minor blemishes; flag noticeable damage."],["🟡 Balanced","Consider freshness, ripeness and customer appeal."],["🟠 Strict","Flag noticeable blemishes, scarring and poor presentation."],["🔴 Brutal","Expect excellent presentation; flag even minor cosmetic defects for review."]];
+ let item=null, photo=null, url=null, generation=0;
+ const invalidate=()=>{$("inspectResult").hidden=true;};
+ const level=()=>Number($("strictness").value);
+ function updateLevel(){ const n=level(); $("strictName").textContent=levels[n][0]; $("strictDescription").textContent=levels[n][1]; store("strictness",n); invalidate(); }
+ const preferred=Number(load("strictness",3));
+ $("strictness").value=Number.isInteger(preferred)&&preferred>=1&&preferred<=5?preferred:3;
+ $("strictness").addEventListener("input",updateLevel); updateLevel();
+ function clearPhoto(){ generation++; if(url) URL.revokeObjectURL(url); url=null; photo=null; $("photoPreview").removeAttribute("src"); $("photoPreview").hidden=true; $("photoPlaceholder").hidden=false; $("removePhoto").hidden=true; $("previewRequest").disabled=true; $("cameraInput").value=""; $("uploadInput").value=""; $("photoError").textContent=""; invalidate(); }
+ function selectPhoto(file){ if(!file)return; clearPhoto(); if((file.type&&!file.type.startsWith("image/"))||file.size>25*1024*1024){$("photoError").textContent="Choose an image under 25 MB.";return;} const token=generation; const candidate=URL.createObjectURL(file); const img=new Image(); img.onload=()=>{if(token!==generation){URL.revokeObjectURL(candidate);return;} url=candidate;photo=file;$("photoPreview").src=url;$("photoPreview").hidden=false;$("photoPlaceholder").hidden=true;$("removePhoto").hidden=false;$("previewRequest").disabled=false;}; img.onerror=()=>{URL.revokeObjectURL(candidate);if(token===generation)$("photoError").textContent="Cannot preview this image. Try JPEG or PNG.";};img.src=candidate; }
+ $("takePhoto").onclick=()=>$("cameraInput").click(); $("choosePhoto").onclick=()=>$("uploadInput").click();
+ for(const id of ["cameraInput","uploadInput"]) $(id).onchange=e=>selectPhoto(e.target.files[0]);
+ $("removePhoto").onclick=clearPhoto;
+ function saveNotes(value){notes[item.id]=value; const ok=store("notes",notes);$("note").value=value;return ok;}
+ $("inspectOpen").onclick=()=>{if(!current)return;item=current;if($("note").value!==(notes[item.id]||"")){if(confirm("Save your edited produce notes before inspection?")){if(!saveNotes($("note").value))alert("Notes saved for this session only.");}else $("note").value=notes[item.id]||"";}clearPhoto();$("inspectName").textContent=item.icon+" "+item.name;$("inspectNotes").value=notes[item.id]||"";$("inspectSaved").textContent="";$("observations").value="";$("detail").hidden=true;$("inspection").hidden=false;window.scrollTo(0,0);};
+ $("inspectSaveNotes").onclick=()=>{if(!item)return;$("inspectSaved").textContent=saveNotes($("inspectNotes").value)?"✓ Saved":"Available this session only; permanent save failed.";invalidate();};
+ $("inspectBack").onclick=()=>{if(item&&$("inspectNotes").value!==(notes[item.id]||"")){if(confirm("Save your edited notes before returning?")){if(!saveNotes($("inspectNotes").value))alert("Notes saved for this session only.");}}clearPhoto();$("inspection").hidden=true;$("detail").hidden=false;item=null;window.scrollTo(0,0);};
+ $("observations").oninput=invalidate;$("inspectNotes").oninput=()=>{$("inspectSaved").textContent="Unsaved changes (included in preview).";invalidate();};
+ $("previewRequest").onclick=()=>{if(!item||!photo)return;const request={produce:item.name,category:item.category,assessmentType:item.type,strictness:level(),strictnessName:levels[level()][0],criteria:levels[level()][1],physicalObservations:$("observations").value.trim(),personalNotes:$("inspectNotes").value,referenceGuide:{under:item.under,right:item.right,over:item.over,remove:item.remove,natural:item.natural,check:item.check},photograph:photo}; const rows=[["Produce",request.produce],["Photograph",photo.name+" · "+(photo.size/1048576).toFixed(2)+" MB"],["Strictness",request.strictness+" — "+request.strictnessName],["Criteria",request.criteria],["Physical observations",request.physicalObservations||"None provided"],["Personal notes",request.personalNotes||"None recorded"],["Ideal condition",item.right],["Removal indicators",item.remove],["Natural characteristics",item.natural],["Physical checks",item.check],["AI connection","Pending — nothing transmitted."]];const out=$("inspectPreview");out.replaceChildren();for(const [label,value] of rows){const p=document.createElement("p"),b=document.createElement("strong");b.textContent=label;p.append(b,document.createElement("br"),document.createTextNode(value));out.append(p);}$("inspectResult").hidden=false;$("inspectResult").scrollIntoView({behavior:"smooth",block:"start"});};
+})();
 
 </script>
 
